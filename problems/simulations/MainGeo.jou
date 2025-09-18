@@ -1,0 +1,120 @@
+ # RESET
+reset
+
+# === Create Ring Geometry ===
+create cylinder height 1 radius 5
+create cylinder height 2 radius 4
+subtract body 2 from body 1
+
+create brick height 2 width 2 depth 6
+move volume 3 y 3.5 include_merged
+subtract body 3 from body 1
+
+
+webcut body 1 with plane xplane offset 0 imprint merge
+
+# === Mesh Ring ===
+volume 1 scheme tetmesh
+volume 4 scheme tetmesh
+
+volume 1 size auto factor 5
+volume 4 size auto factor 5
+
+mesh volume 1
+mesh volume 4
+
+
+# === Create Jaws ===
+create cylinder height 1.2 radius 3.5
+create brick height 2 width 1 depth 8
+create cylinder height 2 radius 2.5
+
+
+
+subtract body 7 from body 5
+subtract body 6 from body 5
+
+webcut body 5 with plane xplane offset 0
+
+
+
+# ===Move Jaws ===
+move Volume 9  x .495 include_merged
+move Volume 10  x -.495 include_merged
+
+# === Mesh Jaw Surfaces and Volumes ===
+volume 9 scheme tetmesh
+volume 10 scheme tetmesh
+
+volume 9 size auto factor 5
+volume 10 size auto factor 5
+mesh volume 9
+mesh volume 10
+
+# === create internal surface (for MOOSE BCs & Contact) ===
+
+create midsurface volume 4 surface 30 28
+
+# === Define Side Sets (for MOOSE BCs & Contact) ===
+undo group begin
+
+sideset 4 add surface 51
+sideset 4 name "SSJawL"
+
+sideset 5 add surface 53
+sideset 5 name "SSJawR"
+
+sideset 8 add surface 30
+sideset 8 name "SSInnerRingL"
+
+sideset 9 add surface 24
+sideset 9 name "SSInnerRingR"
+
+
+sideset 10 add surface 22
+sideset 10 name "SSRingSeam"
+
+undo group end
+# === Define Side Sets (for MOOSE XEFM ) ===
+
+sideset 11 add surface 59
+sideset 11 name "internal surface"
+
+# === Define Node Sets (optional, not used for BCs) ===
+
+nodeset 10 add volume 1
+nodeset 10 add volume 4
+nodeset 10 name "NSFRing"
+
+# === Define Blocks (Material Assignments) ===
+
+block 10 add volume 4
+block 10 name "VRingL"
+
+block 11 add volume 1
+block 11 name "VRingR"
+
+block 12 add volume 9
+block 12 name "VJawR"
+
+block 13 add volume 10
+block 13 name "VJawL"
+
+# === Export to Exodus ===
+undo group begin
+set exodus netcdf4 off
+set large exodus file on
+
+
+
+
+
+
+
+
+
+
+
+
+
+
